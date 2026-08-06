@@ -1,0 +1,110 @@
+# CTF AI Assistant
+
+An AI-powered desktop tool that helps solve CTF challenges (picoCTF / CyLab-style).
+It reads challenge files, reasons about the vulnerability, and can drive a real
+browser to exploit web challenges automatically — powered by the Claude API.
+
+---
+
+## Features
+
+- **Smart Auto-Solve** — opens a real browser and exploits web challenges end-to-end.
+- **File analysis** — reads source code, databases (`.db`), and other attachments to
+  understand the challenge.
+- **Automatic hash cracking** — dictionary attack on password hashes (built-in list +
+  `rockyou.txt`).
+- **Deterministic exploitation primitives** — the mechanical work is done in real code,
+  not guessed by the model:
+  - `decode_text` — ROT13 / base64 / hex / URL decoding
+  - `crack_hash` — reverse hashed IDs to discover numbering schemes
+  - `crack_password_hash` — dictionary attack on password hashes
+  - `brute_force` — enumerate IDOR-style IDs in one shot
+  - `brute_force_form` — fast, session-aware OTP / PIN brute-forcing
+  - `test_ssti` — automatic server-side template injection detection & exploitation
+  - `run_js` — execute JavaScript in the page (like the DevTools Console)
+- **Network-body flag scanning** — catches flags returned by an API but never shown
+  on the page.
+- **Fake-flag rejection** — refuses to report a "flag" unless it matches a real
+  `word{...}` pattern.
+- **Netcat mode** — solves raw TCP / interactive challenges.
+- **Answer logging** — every captured flag is saved to `answers.xlsx`.
+
+---
+
+## Requirements
+
+- macOS with Python 3.9 (with Tkinter):
+  ```bash
+  brew install python-tk@3.9
+  ```
+- Python packages:
+  ```bash
+  /opt/homebrew/bin/python3.9 -m pip install anthropic openpyxl requests playwright cryptography
+  /opt/homebrew/bin/python3.9 -m playwright install chromium
+  ```
+- An [Anthropic API key](https://console.anthropic.com/).
+
+---
+
+## Setup
+
+1. Clone the repo:
+   ```bash
+   git clone https://github.com/jacklim-gif/ctf-ai-assistant.git
+   cd ctf-ai-assistant
+   ```
+2. Add your API key — create `config.json`:
+   ```bash
+   echo '{"api_key":"sk-ant-YOUR-KEY-HERE"}' > config.json
+   ```
+3. (Optional) Add `rockyou.txt` to the folder for cracking harder password hashes.
+
+---
+
+## Usage
+
+Run with Python 3.9's full path (not `python3`):
+
+```bash
+/opt/homebrew/bin/python3.9 app.py
+```
+
+### Web challenge
+1. Paste the challenge URL into **Target URL**.
+2. Paste the challenge text + hints into the **Question box**.
+3. Click **Smart Auto-Solve ▶** and watch the browser.
+
+### Challenge with files
+1. Click **Attach file(s)…** and select the challenge files.
+2. Paste the challenge text into the **Question box**.
+3. Click **Smart Auto-Solve ▶** (it auto-reads databases and cracks hashes),
+   or **Analyze ▶** to just get the AI's plan.
+
+---
+
+## Design philosophy
+
+The AI is great at **reading source, spotting the vulnerability type, and planning an
+attack**. But it is unreliable at anything requiring **precise computation** (hashes,
+decoding, brute-forcing). So this tool does all mechanical steps in **real code**, never
+leaving them to the model's judgement — that's what makes it reliable.
+
+Use it as an **assistant, not a replacement**: it handles the repetitive work so you can
+focus on the thinking.
+
+---
+
+## Models
+
+| Model | Use case |
+|---|---|
+| Claude Haiku 4.5 | Cheapest / fastest (default) |
+| Claude Sonnet 5 | Best quality |
+| Claude Opus 4.8 | Hardest problems |
+
+---
+
+## Disclaimer
+
+For educational use and authorised CTF competitions only. Do not use against systems you
+do not have permission to test.
